@@ -1,4 +1,4 @@
-From d9726429cf0b1655e513a1530ed10ad714437934 Mon Sep 17 00:00:00 2001
+From 76eb215cb4db8605ea7e65f7f0e5c507b9a71dc1 Mon Sep 17 00:00:00 2001
 From: Aman <rockndrap@gmail.com>
 Date: Sun, 9 Aug 2026 13:32:51 +0530
 Subject: [PATCH 2/3] terminal: add terminal.tab_title setting for shell-set
@@ -22,10 +22,10 @@ Renamed tabs keep their custom title in both modes.
  6 files changed, 92 insertions(+), 16 deletions(-)
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index 671653708d..2241708a02 100644
+index ed88af25e3..9bd1e5b6f5 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -2170,6 +2170,13 @@
+@@ -2293,6 +2293,13 @@
      "show_count_badge": false,
      // Whether to invoke the OS-specific alert sound when the terminal bell (BEL character) is printed.
      "bell": "off",
@@ -40,10 +40,10 @@ index 671653708d..2241708a02 100644
    "code_actions_on_format": {},
    // Settings related to running tasks.
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index 3e25d4ecc6..d21af88581 100644
+index 3cc073635e..54b94f2002 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
-@@ -953,6 +953,7 @@ impl VsCodeSettings {
+@@ -982,6 +982,7 @@ impl VsCodeSettings {
              scroll_multiplier: None,
              toolbar: None,
              show_count_badge: None,
@@ -52,10 +52,10 @@ index 3e25d4ecc6..d21af88581 100644
          })
      }
 diff --git a/crates/settings_content/src/terminal.rs b/crates/settings_content/src/terminal.rs
-index 86b9557639..e8ecf658fc 100644
+index e9bf73ac56..e75bc2b153 100644
 --- a/crates/settings_content/src/terminal.rs
 +++ b/crates/settings_content/src/terminal.rs
-@@ -193,6 +193,35 @@ pub struct TerminalSettingsContent {
+@@ -236,6 +236,35 @@ pub struct TerminalSettingsContent {
      ///
      /// Default: "system"
      pub bell: Option<TerminalBell>,
@@ -91,7 +91,7 @@ index 86b9557639..e8ecf658fc 100644
  }
  
  crate::fallible_options::flattened_deserialize!(TerminalSettingsContent {
-@@ -202,7 +231,7 @@ crate::fallible_options::flattened_deserialize!(TerminalSettingsContent {
+@@ -245,7 +274,7 @@ crate::fallible_options::flattened_deserialize!(TerminalSettingsContent {
          cursor_shape, blinking, alternate_scroll, option_as_meta, copy_on_select,
          keep_selection_on_copy, open_links_in_mouse_mode, button, dock, starts_open, flexible,
          default_width, default_height, max_scroll_history_lines, scroll_multiplier, toolbar,
@@ -101,7 +101,7 @@ index 86b9557639..e8ecf658fc 100644
      defaults: {},
  });
 diff --git a/crates/terminal/src/terminal_settings.rs b/crates/terminal/src/terminal_settings.rs
-index e9ac01b71f..79360a7293 100644
+index 6464d49e69..aa74e2bb7e 100644
 --- a/crates/terminal/src/terminal_settings.rs
 +++ b/crates/terminal/src/terminal_settings.rs
 @@ -7,7 +7,7 @@ pub use settings::AlternateScroll;
@@ -121,7 +121,7 @@ index e9ac01b71f..79360a7293 100644
  }
  
  #[derive(Copy, Clone, Debug, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
-@@ -136,6 +137,7 @@ impl settings::Settings for TerminalSettings {
+@@ -137,6 +138,7 @@ impl settings::Settings for TerminalSettings {
              path_hyperlink_timeout_ms: project_content.path_hyperlink_timeout_ms.unwrap(),
              show_count_badge: user_content.show_count_badge.unwrap(),
              bell: user_content.bell.unwrap(),
@@ -130,7 +130,7 @@ index e9ac01b71f..79360a7293 100644
      }
  }
 diff --git a/crates/terminal_view/src/terminal_view.rs b/crates/terminal_view/src/terminal_view.rs
-index 5f711f229c..ed7ef4e8fb 100644
+index c1e5105e10..4c2f3dedfd 100644
 --- a/crates/terminal_view/src/terminal_view.rs
 +++ b/crates/terminal_view/src/terminal_view.rs
 @@ -20,7 +20,8 @@ use project::{Project, ProjectEntryId, search::SearchQuery};
@@ -143,7 +143,7 @@ index 5f711f229c..ed7ef4e8fb 100644
  };
  use std::{
      any::Any,
-@@ -47,7 +48,7 @@ use ui::{
+@@ -48,7 +49,7 @@ use ui::{
      prelude::*,
      scrollbars::{self, ScrollbarVisibility},
  };
@@ -152,7 +152,7 @@ index 5f711f229c..ed7ef4e8fb 100644
  use workspace::{
      CloseActiveItem, DraggedSelection, DraggedTab, NewCenterTerminal, NewTerminal, Pane,
      ToolbarItemLocation, Workspace, WorkspaceId, delete_unloaded_items,
-@@ -77,6 +78,9 @@ fn viewport_line_for_point(point: Point, display_offset: usize) -> Option<usize>
+@@ -78,6 +79,9 @@ fn viewport_line_for_point(point: Point, display_offset: usize) -> Option<usize>
  
  const CURSOR_BLINK_INTERVAL: Duration = Duration::from_millis(500);
  
@@ -162,7 +162,7 @@ index 5f711f229c..ed7ef4e8fb 100644
  /// Event to transmit the scroll from the element to the view
  #[derive(Clone, Debug, PartialEq)]
  pub struct ScrollTerminal(pub i32);
-@@ -1085,6 +1089,27 @@ impl TerminalView {
+@@ -1174,6 +1178,27 @@ impl TerminalView {
          self.terminal = terminal;
      }
  
@@ -187,10 +187,10 @@ index 5f711f229c..ed7ef4e8fb 100644
 +        terminal.title(truncate).into()
 +    }
 +
-     fn rerun_button(task: &TaskState) -> Option<IconButton> {
-         if !task.spawned_task.show_rerun {
+     fn rerun_button(&self, task: &TaskState) -> Option<IconButton> {
+         if self.read_only || !task.spawned_task.show_rerun {
              return None;
-@@ -1227,7 +1252,10 @@ fn subscribe_for_terminal_events(
+@@ -1330,7 +1355,10 @@ fn subscribe_for_terminal_events(
                          cx,
                      ),
                  },
@@ -202,7 +202,7 @@ index 5f711f229c..ed7ef4e8fb 100644
                  Event::CloseTerminal => cx.emit(ItemEvent::CloseItem),
                  Event::SelectionsChanged => {
                      window.invalidate_character_coordinates();
-@@ -1469,13 +1497,8 @@ impl Item for TerminalView {
+@@ -1601,13 +1629,8 @@ impl Item for TerminalView {
      }
  
      fn tab_content(&self, params: TabContentParams, _window: &Window, cx: &App) -> AnyElement {
@@ -217,7 +217,7 @@ index 5f711f229c..ed7ef4e8fb 100644
  
          let (icon, icon_color, rerun_button) = match terminal.task() {
              Some(terminal_task) => match &terminal_task.status {
-@@ -1573,11 +1596,7 @@ impl Item for TerminalView {
+@@ -1705,11 +1728,7 @@ impl Item for TerminalView {
      }
  
      fn tab_content_text(&self, detail: usize, cx: &App) -> SharedString {

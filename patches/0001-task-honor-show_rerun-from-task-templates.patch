@@ -1,4 +1,4 @@
-From 04c2049598579dc57f84468f5e0f1830f3cb1ddc Mon Sep 17 00:00:00 2001
+From 49144217b47e85f47a0f9a801d1dd491a363296c Mon Sep 17 00:00:00 2001
 From: Aman <rockndrap@gmail.com>
 Date: Sun, 9 Aug 2026 13:30:33 +0530
 Subject: [PATCH 1/3] task: honor show_rerun from task templates
@@ -13,7 +13,7 @@ as a task template field, defaulting to true as before.
  2 files changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/crates/task/src/task_template.rs b/crates/task/src/task_template.rs
-index e6cc357bf6..6404425bb3 100644
+index 635715c0be..e9c5d98c58 100644
 --- a/crates/task/src/task_template.rs
 +++ b/crates/task/src/task_template.rs
 @@ -72,6 +72,9 @@ pub struct TaskTemplate {

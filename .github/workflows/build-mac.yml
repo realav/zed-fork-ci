@@ -151,7 +151,12 @@ jobs:
           mkdir -p .fix
           JOB_ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
             --jq '.jobs[] | select(.name == "build") | .id')
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/logs" > .fix/full.log
+          # curl, not `gh api`: newer gh refuses output containing terminal escape
+          # sequences (cargo colors), which killed this step. -L follows the
+          # redirect to the log blob; the token must not be sent there, so it
+          # only goes to api.github.com (curl drops auth headers on host change).
+          curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/logs" > .fix/full.log
           {
             grep -nE 'error(\[E[0-9]+\])?:|patch does not apply|CONFLICT|##\[error\]' -A12 .fix/full.log | head -400
             echo "----- last 150 lines -----"

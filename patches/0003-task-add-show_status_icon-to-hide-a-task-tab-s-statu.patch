@@ -1,4 +1,4 @@
-From 81e72deaefb16dbd43c8c5332c83d1ced1848ace Mon Sep 17 00:00:00 2001
+From f57c3c324d79ab11543d43b1a7d1c4412d574c7a Mon Sep 17 00:00:00 2001
 From: Aman <rockndrap@gmail.com>
 Date: Sun, 9 Aug 2026 14:20:41 +0530
 Subject: [PATCH 3/3] task: add show_status_icon to hide a task tab's status
@@ -19,10 +19,10 @@ than replaced, so the tab is no wider than its title.
  6 files changed, 45 insertions(+), 24 deletions(-)
 
 diff --git a/crates/debugger_ui/src/session/running.rs b/crates/debugger_ui/src/session/running.rs
-index 8f4301913d..980ad60ce7 100644
+index 8757683ee5..fd7772672f 100644
 --- a/crates/debugger_ui/src/session/running.rs
 +++ b/crates/debugger_ui/src/session/running.rs
-@@ -1362,6 +1362,7 @@ impl RunningState {
+@@ -1388,6 +1388,7 @@ impl RunningState {
              show_summary: false,
              show_command: false,
              show_rerun: false,
@@ -44,7 +44,7 @@ index 37dc3d7556..e0f77a52e2 100644
      pub save: SaveStrategy,
  }
 diff --git a/crates/task/src/task_template.rs b/crates/task/src/task_template.rs
-index 6404425bb3..92d90179ce 100644
+index e9c5d98c58..5063856ed6 100644
 --- a/crates/task/src/task_template.rs
 +++ b/crates/task/src/task_template.rs
 @@ -75,6 +75,9 @@ pub struct TaskTemplate {
@@ -66,10 +66,10 @@ index 6404425bb3..92d90179ce 100644
              },
          })
 diff --git a/crates/terminal_view/src/terminal_view.rs b/crates/terminal_view/src/terminal_view.rs
-index ed7ef4e8fb..db183d0f29 100644
+index 4c2f3dedfd..2c029c7cad 100644
 --- a/crates/terminal_view/src/terminal_view.rs
 +++ b/crates/terminal_view/src/terminal_view.rs
-@@ -1501,14 +1501,21 @@ impl Item for TerminalView {
+@@ -1633,14 +1633,21 @@ impl Item for TerminalView {
          let terminal = self.terminal().read(cx);
  
          let (icon, icon_color, rerun_button) = match terminal.task() {
@@ -78,23 +78,23 @@ index ed7ef4e8fb..db183d0f29 100644
 +            Some(terminal_task) if !terminal_task.spawned_task.show_status_icon => (
 +                None,
 +                Color::Muted,
-+                TerminalView::rerun_button(terminal_task),
++                self.rerun_button(terminal_task),
 +            ),
              Some(terminal_task) => match &terminal_task.status {
                  TaskStatus::Running => (
 -                    IconName::PlayFilled,
 +                    Some(IconName::PlayFilled),
                      Color::Disabled,
-                     TerminalView::rerun_button(terminal_task),
+                     self.rerun_button(terminal_task),
                  ),
                  TaskStatus::Unknown => (
 -                    IconName::Warning,
 +                    Some(IconName::Warning),
                      Color::Warning,
-                     TerminalView::rerun_button(terminal_task),
+                     self.rerun_button(terminal_task),
                  ),
-@@ -1516,13 +1523,13 @@ impl Item for TerminalView {
-                     let rerun_button = TerminalView::rerun_button(terminal_task);
+@@ -1648,13 +1655,13 @@ impl Item for TerminalView {
+                     let rerun_button = self.rerun_button(terminal_task);
  
                      if *success {
 -                        (IconName::Check, Color::Success, rerun_button)
@@ -110,7 +110,7 @@ index ed7ef4e8fb..db183d0f29 100644
          };
  
          let self_handle = self.self_handle.clone();
-@@ -1537,25 +1544,29 @@ impl Item for TerminalView {
+@@ -1669,25 +1676,29 @@ impl Item for TerminalView {
                      .update(cx, |this, cx| this.rename_terminal(action, window, cx))
                      .ok();
              })
@@ -160,10 +160,10 @@ index ed7ef4e8fb..db183d0f29 100644
                  div()
                      .relative()
 diff --git a/crates/vim/src/command.rs b/crates/vim/src/command.rs
-index a80a6fd9f0..05c2c5deb7 100644
+index ff044245d4..8de9a31b6f 100644
 --- a/crates/vim/src/command.rs
 +++ b/crates/vim/src/command.rs
-@@ -2480,6 +2480,7 @@ impl ShellExec {
+@@ -2482,6 +2482,7 @@ impl ShellExec {
                      show_summary: false,
                      show_command: false,
                      show_rerun: false,
