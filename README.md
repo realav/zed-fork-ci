@@ -25,6 +25,10 @@ All three are written to be upstreamable (docs and defaults included).
 
 To follow a newer Zed: change `.fork-base`, or pass the tag as workflow input.
 
+The build selects the newest Xcode 26 on the runner (Zed 1.29+ needs the
+macOS 26 SDK; the `macos-15` image defaults to Xcode 16) and deletes the rest
+to free disk.
+
 ## Automatic patch repair
 
 When a build fails, the `fix` job runs on a Linux runner:

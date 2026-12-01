@@ -1,4 +1,4 @@
-From 76eb215cb4db8605ea7e65f7f0e5c507b9a71dc1 Mon Sep 17 00:00:00 2001
+From 714dece188d3a556d2f9485aa641430c2d8bda06 Mon Sep 17 00:00:00 2001
 From: Aman <rockndrap@gmail.com>
 Date: Sun, 9 Aug 2026 13:32:51 +0530
 Subject: [PATCH 2/3] terminal: add terminal.tab_title setting for shell-set
@@ -22,10 +22,10 @@ Renamed tabs keep their custom title in both modes.
  6 files changed, 92 insertions(+), 16 deletions(-)
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index ed88af25e3..9bd1e5b6f5 100644
+index ef5e844474..2c34c6b5c7 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
-@@ -2293,6 +2293,13 @@
+@@ -2343,6 +2343,13 @@
      "show_count_badge": false,
      // Whether to invoke the OS-specific alert sound when the terminal bell (BEL character) is printed.
      "bell": "off",
@@ -40,10 +40,10 @@ index ed88af25e3..9bd1e5b6f5 100644
    "code_actions_on_format": {},
    // Settings related to running tasks.
 diff --git a/crates/settings/src/vscode_import.rs b/crates/settings/src/vscode_import.rs
-index 3cc073635e..54b94f2002 100644
+index 60dece06bd..3889221342 100644
 --- a/crates/settings/src/vscode_import.rs
 +++ b/crates/settings/src/vscode_import.rs
-@@ -982,6 +982,7 @@ impl VsCodeSettings {
+@@ -983,6 +983,7 @@ impl VsCodeSettings {
              scroll_multiplier: None,
              toolbar: None,
              show_count_badge: None,
@@ -52,12 +52,12 @@ index 3cc073635e..54b94f2002 100644
          })
      }
 diff --git a/crates/settings_content/src/terminal.rs b/crates/settings_content/src/terminal.rs
-index e9bf73ac56..e75bc2b153 100644
+index 1418b23dcc..6efa524883 100644
 --- a/crates/settings_content/src/terminal.rs
 +++ b/crates/settings_content/src/terminal.rs
 @@ -236,6 +236,35 @@ pub struct TerminalSettingsContent {
      ///
-     /// Default: "system"
+     /// Default: "off"
      pub bell: Option<TerminalBell>,
 +    /// What to show as the terminal tab's title.
 +    ///
@@ -130,7 +130,7 @@ index 6464d49e69..aa74e2bb7e 100644
      }
  }
 diff --git a/crates/terminal_view/src/terminal_view.rs b/crates/terminal_view/src/terminal_view.rs
-index c1e5105e10..4c2f3dedfd 100644
+index cc121674c1..7fd51d4354 100644
 --- a/crates/terminal_view/src/terminal_view.rs
 +++ b/crates/terminal_view/src/terminal_view.rs
 @@ -20,7 +20,8 @@ use project::{Project, ProjectEntryId, search::SearchQuery};
@@ -162,7 +162,7 @@ index c1e5105e10..4c2f3dedfd 100644
  /// Event to transmit the scroll from the element to the view
  #[derive(Clone, Debug, PartialEq)]
  pub struct ScrollTerminal(pub i32);
-@@ -1174,6 +1178,27 @@ impl TerminalView {
+@@ -1183,6 +1187,27 @@ impl TerminalView {
          self.terminal = terminal;
      }
  
@@ -190,7 +190,7 @@ index c1e5105e10..4c2f3dedfd 100644
      fn rerun_button(&self, task: &TaskState) -> Option<IconButton> {
          if self.read_only || !task.spawned_task.show_rerun {
              return None;
-@@ -1330,7 +1355,10 @@ fn subscribe_for_terminal_events(
+@@ -1339,7 +1364,10 @@ fn subscribe_for_terminal_events(
                          cx,
                      ),
                  },
@@ -202,7 +202,7 @@ index c1e5105e10..4c2f3dedfd 100644
                  Event::CloseTerminal => cx.emit(ItemEvent::CloseItem),
                  Event::SelectionsChanged => {
                      window.invalidate_character_coordinates();
-@@ -1601,13 +1629,8 @@ impl Item for TerminalView {
+@@ -1610,13 +1638,8 @@ impl Item for TerminalView {
      }
  
      fn tab_content(&self, params: TabContentParams, _window: &Window, cx: &App) -> AnyElement {
@@ -217,7 +217,7 @@ index c1e5105e10..4c2f3dedfd 100644
  
          let (icon, icon_color, rerun_button) = match terminal.task() {
              Some(terminal_task) => match &terminal_task.status {
-@@ -1705,11 +1728,7 @@ impl Item for TerminalView {
+@@ -1714,11 +1737,7 @@ impl Item for TerminalView {
      }
  
      fn tab_content_text(&self, detail: usize, cx: &App) -> SharedString {

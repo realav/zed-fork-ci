@@ -32,15 +32,28 @@ jobs:
       # The runner ships ~14 GB free; spare Xcodes and simulator runtimes are
       # the cheapest space to reclaim. Every step prints df so a disk failure
       # tells us exactly where it happened instead of guessing.
-      - name: Free disk space
+      # Zed >= 1.29 needs the macOS 26 SDK, but the image defaults to Xcode 16,
+      # so select the newest Xcode 26 first and keep only that one.
+      # Some Xcode_*.app entries are symlinks, so compare resolved paths: never
+      # delete the kept app through an alias, only the alias itself.
+      - name: Select Xcode 26 and free disk space
         run: |
           df -h / | tail -1
           ls -d /Applications/Xcode*.app || true
-          KEEP=$(xcode-select -p | sed 's|/Contents/Developer||')
-          echo "keeping $KEEP"
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          [ -n "$XCODE" ] || { echo "no Xcode 26 on this runner"; exit 1; }
+          sudo xcode-select -s "$XCODE"
+          KEEP=$(cd "$XCODE" && pwd -P)
+          echo "keeping $XCODE ($KEEP)"
           for app in /Applications/Xcode*.app; do
-            [ "$app" = "$KEEP" ] || sudo rm -rf "$app"
+            if [ -L "$app" ]; then
+              [ "$app" = "$XCODE" ] || sudo rm -f "$app"
+            elif [ "$(cd "$app" && pwd -P)" != "$KEEP" ]; then
+              sudo rm -rf "$app"
+            fi
           done
+          xcodebuild -version
+          xcrun --show-sdk-version
           sudo rm -rf ~/Library/Developer/CoreSimulator/Profiles/Runtimes
           sudo rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes
           echo "after cleanup:"; df -h / | tail -1

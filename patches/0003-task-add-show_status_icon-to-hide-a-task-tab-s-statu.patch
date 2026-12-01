@@ -1,4 +1,4 @@
-From f57c3c324d79ab11543d43b1a7d1c4412d574c7a Mon Sep 17 00:00:00 2001
+From d5b8923b0e91292bfe76a61127cb6460fe6c109d Mon Sep 17 00:00:00 2001
 From: Aman <rockndrap@gmail.com>
 Date: Sun, 9 Aug 2026 14:20:41 +0530
 Subject: [PATCH 3/3] task: add show_status_icon to hide a task tab's status
@@ -31,7 +31,7 @@ index 8757683ee5..fd7772672f 100644
          };
  
 diff --git a/crates/task/src/task.rs b/crates/task/src/task.rs
-index 37dc3d7556..e0f77a52e2 100644
+index d85cb2db56..2ffb01f9e9 100644
 --- a/crates/task/src/task.rs
 +++ b/crates/task/src/task.rs
 @@ -75,6 +75,8 @@ pub struct SpawnInTerminal {
@@ -66,10 +66,10 @@ index e9c5d98c58..5063856ed6 100644
              },
          })
 diff --git a/crates/terminal_view/src/terminal_view.rs b/crates/terminal_view/src/terminal_view.rs
-index 4c2f3dedfd..2c029c7cad 100644
+index 7fd51d4354..0d0b54af5a 100644
 --- a/crates/terminal_view/src/terminal_view.rs
 +++ b/crates/terminal_view/src/terminal_view.rs
-@@ -1633,14 +1633,21 @@ impl Item for TerminalView {
+@@ -1642,14 +1642,21 @@ impl Item for TerminalView {
          let terminal = self.terminal().read(cx);
  
          let (icon, icon_color, rerun_button) = match terminal.task() {
@@ -93,7 +93,7 @@ index 4c2f3dedfd..2c029c7cad 100644
                      Color::Warning,
                      self.rerun_button(terminal_task),
                  ),
-@@ -1648,13 +1655,13 @@ impl Item for TerminalView {
+@@ -1657,13 +1664,13 @@ impl Item for TerminalView {
                      let rerun_button = self.rerun_button(terminal_task);
  
                      if *success {
@@ -110,7 +110,7 @@ index 4c2f3dedfd..2c029c7cad 100644
          };
  
          let self_handle = self.self_handle.clone();
-@@ -1669,25 +1676,29 @@ impl Item for TerminalView {
+@@ -1678,25 +1685,29 @@ impl Item for TerminalView {
                      .update(cx, |this, cx| this.rename_terminal(action, window, cx))
                      .ok();
              })
@@ -160,7 +160,7 @@ index 4c2f3dedfd..2c029c7cad 100644
                  div()
                      .relative()
 diff --git a/crates/vim/src/command.rs b/crates/vim/src/command.rs
-index ff044245d4..8de9a31b6f 100644
+index b5b866f2d0..dc62ad7139 100644
 --- a/crates/vim/src/command.rs
 +++ b/crates/vim/src/command.rs
 @@ -2482,6 +2482,7 @@ impl ShellExec {
