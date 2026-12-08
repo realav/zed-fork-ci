@@ -1,4 +1,4 @@
-From d5b8923b0e91292bfe76a61127cb6460fe6c109d Mon Sep 17 00:00:00 2001
+From 1792c26160a84f655c40f9c3237ab54f7843d7e5 Mon Sep 17 00:00:00 2001
 From: Aman <rockndrap@gmail.com>
 Date: Sun, 9 Aug 2026 14:20:41 +0530
 Subject: [PATCH 3/3] task: add show_status_icon to hide a task tab's status
@@ -19,10 +19,10 @@ than replaced, so the tab is no wider than its title.
  6 files changed, 45 insertions(+), 24 deletions(-)
 
 diff --git a/crates/debugger_ui/src/session/running.rs b/crates/debugger_ui/src/session/running.rs
-index 8757683ee5..fd7772672f 100644
+index 1ddcb324cb..134d03b583 100644
 --- a/crates/debugger_ui/src/session/running.rs
 +++ b/crates/debugger_ui/src/session/running.rs
-@@ -1388,6 +1388,7 @@ impl RunningState {
+@@ -1379,6 +1379,7 @@ impl RunningState {
              show_summary: false,
              show_command: false,
              show_rerun: false,
@@ -31,10 +31,10 @@ index 8757683ee5..fd7772672f 100644
          };
  
 diff --git a/crates/task/src/task.rs b/crates/task/src/task.rs
-index d85cb2db56..2ffb01f9e9 100644
+index 75d50938f8..f695f5954a 100644
 --- a/crates/task/src/task.rs
 +++ b/crates/task/src/task.rs
-@@ -75,6 +75,8 @@ pub struct SpawnInTerminal {
+@@ -74,6 +74,8 @@ pub struct SpawnInTerminal {
      pub show_command: bool,
      /// Whether to show the rerun button in the terminal tab.
      pub show_rerun: bool,
@@ -66,10 +66,10 @@ index e9c5d98c58..5063856ed6 100644
              },
          })
 diff --git a/crates/terminal_view/src/terminal_view.rs b/crates/terminal_view/src/terminal_view.rs
-index 7fd51d4354..0d0b54af5a 100644
+index 14dc2db429..ee015b060e 100644
 --- a/crates/terminal_view/src/terminal_view.rs
 +++ b/crates/terminal_view/src/terminal_view.rs
-@@ -1642,14 +1642,21 @@ impl Item for TerminalView {
+@@ -1627,14 +1627,21 @@ impl Item for TerminalView {
          let terminal = self.terminal().read(cx);
  
          let (icon, icon_color, rerun_button) = match terminal.task() {
@@ -93,7 +93,7 @@ index 7fd51d4354..0d0b54af5a 100644
                      Color::Warning,
                      self.rerun_button(terminal_task),
                  ),
-@@ -1657,13 +1664,13 @@ impl Item for TerminalView {
+@@ -1642,13 +1649,13 @@ impl Item for TerminalView {
                      let rerun_button = self.rerun_button(terminal_task);
  
                      if *success {
@@ -110,7 +110,7 @@ index 7fd51d4354..0d0b54af5a 100644
          };
  
          let self_handle = self.self_handle.clone();
-@@ -1678,25 +1685,29 @@ impl Item for TerminalView {
+@@ -1663,25 +1670,29 @@ impl Item for TerminalView {
                      .update(cx, |this, cx| this.rename_terminal(action, window, cx))
                      .ok();
              })
@@ -160,10 +160,10 @@ index 7fd51d4354..0d0b54af5a 100644
                  div()
                      .relative()
 diff --git a/crates/vim/src/command.rs b/crates/vim/src/command.rs
-index b5b866f2d0..dc62ad7139 100644
+index fcee0fe35f..d9c4272f98 100644
 --- a/crates/vim/src/command.rs
 +++ b/crates/vim/src/command.rs
-@@ -2482,6 +2482,7 @@ impl ShellExec {
+@@ -2470,6 +2470,7 @@ impl ShellExec {
                      show_summary: false,
                      show_command: false,
                      show_rerun: false,

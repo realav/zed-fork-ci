@@ -1,4 +1,4 @@
-From 714dece188d3a556d2f9485aa641430c2d8bda06 Mon Sep 17 00:00:00 2001
+From 30ad2a992113d24b4c4337e96839fbddaa37c7eb Mon Sep 17 00:00:00 2001
 From: Aman <rockndrap@gmail.com>
 Date: Sun, 9 Aug 2026 13:32:51 +0530
 Subject: [PATCH 2/3] terminal: add terminal.tab_title setting for shell-set
@@ -22,7 +22,7 @@ Renamed tabs keep their custom title in both modes.
  6 files changed, 92 insertions(+), 16 deletions(-)
 
 diff --git a/assets/settings/default.json b/assets/settings/default.json
-index ef5e844474..2c34c6b5c7 100644
+index 42e347291d..24255881c9 100644
 --- a/assets/settings/default.json
 +++ b/assets/settings/default.json
 @@ -2343,6 +2343,13 @@
@@ -130,10 +130,10 @@ index 6464d49e69..aa74e2bb7e 100644
      }
  }
 diff --git a/crates/terminal_view/src/terminal_view.rs b/crates/terminal_view/src/terminal_view.rs
-index cc121674c1..7fd51d4354 100644
+index 4ba3d75b02..14dc2db429 100644
 --- a/crates/terminal_view/src/terminal_view.rs
 +++ b/crates/terminal_view/src/terminal_view.rs
-@@ -20,7 +20,8 @@ use project::{Project, ProjectEntryId, search::SearchQuery};
+@@ -19,7 +19,8 @@ use project::{Project, ProjectEntryId, search::SearchQuery};
  use schemars::JsonSchema;
  use serde::Deserialize;
  use settings::{
@@ -143,7 +143,7 @@ index cc121674c1..7fd51d4354 100644
  };
  use std::{
      any::Any,
-@@ -48,7 +49,7 @@ use ui::{
+@@ -47,7 +48,7 @@ use ui::{
      prelude::*,
      scrollbars::{self, ScrollbarVisibility},
  };
@@ -152,17 +152,17 @@ index cc121674c1..7fd51d4354 100644
  use workspace::{
      CloseActiveItem, DraggedSelection, DraggedTab, NewCenterTerminal, NewTerminal, Pane,
      ToolbarItemLocation, Workspace, WorkspaceId, delete_unloaded_items,
-@@ -78,6 +79,9 @@ fn viewport_line_for_point(point: Point, display_offset: usize) -> Option<usize>
+@@ -77,6 +78,9 @@ fn viewport_line_for_point(point: Point, display_offset: usize) -> Option<usize>
  
  const CURSOR_BLINK_INTERVAL: Duration = Duration::from_millis(500);
  
 +/// Matches the truncation `Terminal::title` applies to its own titles.
 +const MAX_TAB_TITLE_CHARS: usize = 25;
 +
- /// Event to transmit the scroll from the element to the view
- #[derive(Clone, Debug, PartialEq)]
- pub struct ScrollTerminal(pub i32);
-@@ -1183,6 +1187,27 @@ impl TerminalView {
+ /// Sends the specified text directly to the terminal.
+ #[derive(Clone, Debug, Default, Deserialize, JsonSchema, PartialEq, Action)]
+ #[action(namespace = terminal)]
+@@ -1168,6 +1172,27 @@ impl TerminalView {
          self.terminal = terminal;
      }
  
@@ -190,7 +190,7 @@ index cc121674c1..7fd51d4354 100644
      fn rerun_button(&self, task: &TaskState) -> Option<IconButton> {
          if self.read_only || !task.spawned_task.show_rerun {
              return None;
-@@ -1339,7 +1364,10 @@ fn subscribe_for_terminal_events(
+@@ -1324,7 +1349,10 @@ fn subscribe_for_terminal_events(
                          cx,
                      ),
                  },
@@ -202,7 +202,7 @@ index cc121674c1..7fd51d4354 100644
                  Event::CloseTerminal => cx.emit(ItemEvent::CloseItem),
                  Event::SelectionsChanged => {
                      window.invalidate_character_coordinates();
-@@ -1610,13 +1638,8 @@ impl Item for TerminalView {
+@@ -1595,13 +1623,8 @@ impl Item for TerminalView {
      }
  
      fn tab_content(&self, params: TabContentParams, _window: &Window, cx: &App) -> AnyElement {
@@ -217,7 +217,7 @@ index cc121674c1..7fd51d4354 100644
  
          let (icon, icon_color, rerun_button) = match terminal.task() {
              Some(terminal_task) => match &terminal_task.status {
-@@ -1714,11 +1737,7 @@ impl Item for TerminalView {
+@@ -1699,11 +1722,7 @@ impl Item for TerminalView {
      }
  
      fn tab_content_text(&self, detail: usize, cx: &App) -> SharedString {
